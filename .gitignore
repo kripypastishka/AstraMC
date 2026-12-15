@@ -1,0 +1,6 @@
+work/
+dist/
+.gradle/
+build/
+__pycache__/
+*.class
