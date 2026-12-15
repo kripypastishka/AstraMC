@@ -1,0 +1,47 @@
+name: AstraMC CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: bash tools/test.sh
+      - run: python3 tools/test_overlay.py
+      - run: bash -n tools/build.sh tools/test.sh
+  experimental-build:
+    if: github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Configure local git identity
+        run: |
+          git config --global user.name "AstraMC CI"
+          git config --global user.email "ci@users.noreply.github.com"
+      - name: Build experimental server
+        run: bash tools/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astramc-experimental
+          path: dist/
+          if-no-files-found: error
