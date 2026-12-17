@@ -20,7 +20,7 @@ if [[ -e "$weaver" ]]; then echo "Weaver checkout already exists; use a clean wo
 git clone https://github.com/CraftCanvasMC/weaver.git "$weaver"
 git -C "$weaver" checkout --detach "$weaver_ref"
 grep -Eq '^version[[:space:]]*=[[:space:]]*2[.]5[.]3[[:space:]]*$' "$weaver/gradle.properties"
-(cd "$weaver" && ./gradlew --no-daemon --no-configuration-cache :paperweight-core:publishToMavenLocal --stacktrace)
+(cd "$weaver" && ./gradlew --no-daemon :paperweight-core:publishToMavenLocal --stacktrace)
 cd "$work"
 grep -Eq '^mcVersion\s*=\s*26\.3\s*$' gradle.properties
 ./gradlew --no-daemon applyAllPatches --stacktrace
